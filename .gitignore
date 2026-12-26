@@ -1,0 +1,17 @@
+/.build/
+/dist/
+.wrangler/
+.dev.vars*
+.env*
+node_modules/
+*.log
+*.exe
+*.zip
+*.xml
+*.db
+*.sqlite*
+*.toml
+rclone.conf
+client_secret*.json
+cache/
+uploads/

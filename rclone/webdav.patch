@@ -1,0 +1,23 @@
+--- a/backend/webdav/webdav.go
++++ b/backend/webdav/webdav.go
+@@ -511,6 +511,7 @@
+ 	if !strings.HasSuffix(opt.URL, "/") {
+ 		opt.URL += "/"
+ 	}
++	drivePassword(opt)
+ 	if opt.Pass != "" {
+ 		var err error
+ 		opt.Pass, err = obscure.Reveal(opt.Pass)
+@@ -1666,7 +1667,11 @@
+ 		return fmt.Errorf("Update mkParentDir failed: %w", err)
+ 	}
+ 
+-	if o.fs.canTus { // supports the tus upload protocol, ie. InfiniteScale
++	if state := driveState(); state != "" && o.fs.endpointURL == driveDAV && src.Size() > driveBlock {
++		if err = o.driveUpload(ctx, in, src.Size(), src.ModTime(ctx), fs.MimeType(ctx, src), state); err != nil {
++			return fmt.Errorf("Google Drive 分块上传失败: %w", err)
++		}
++	} else if o.fs.canTus { // supports the tus upload protocol, ie. InfiniteScale
+ 		fs.Debugf(src, "Update will use the tus protocol to upload")
+ 		contentType := fs.MimeType(ctx, src)
+ 		err = o.updateViaTus(ctx, in, contentType, src, options...)
